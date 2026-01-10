@@ -3,6 +3,17 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import (
+    accuracy_score,
+    roc_auc_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    matthews_corrcoef,
+    confusion_matrix
+)
+from sklearn.linear_model import LogisticRegression
 
 
 st.set_page_config(page_title="ML_Assignment2", layout="centered")
@@ -54,12 +65,6 @@ def prepare_data(df):
 df = load_data()
 X_train, X_test, y_train, y_test, preprocessor = prepare_data(df)
 
-st.dataframe(df.head())
-st.dataframe(X_train.head())
-st.dataframe(X_test.head())
-st.dataframe(y_train.head())
-st.dataframe(y_test.head())
-
 # ----------------------------
 # Dropdown
 # ----------------------------
@@ -77,8 +82,33 @@ model_choice = st.selectbox(
 )
 
 def logistic_regression():
+    pipeline = Pipeline(
+    steps=[
+            ("preprocessor", preprocessor),
+            ("classifier", LogisticRegression(max_iter=1000)),
+        ]
+    )
+
+    pipeline.fit(X_train, y_train)
+    # accuracy = pipeline.score(X_test, y_test)
+    y_pred = pipeline.predict(X_test)
+
+    accuracy = accuracy_score(y_test, y_pred)
+    precision = precision_score(y_test, y_pred)
+    recall = recall_score(y_test, y_pred)
+    f1 = f1_score(y_test, y_pred)
+    mcc = matthews_corrcoef(y_test, y_pred)
+
     st.subheader("Logistic Regression")
-    st.write("Running Logistic Regression model...")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Accuracy", f"{accuracy:.3f}")
+    col2.metric("Precision", f"{precision:.3f}")
+    col3.metric("Recall", f"{recall:.3f}")
+
+    col4, col5, col6 = st.columns(3)
+    col4.metric("F1 Score", f"{f1:.3f}")
+    col5.metric("MCC Score", f"{mcc:.3f}")
+    # col6.metric("AUC Score", f"{auc:.3f}" if auc != "N/A" else "N/A")
 
 def decision_tree():
     st.subheader("Decision Tree Classifier")
