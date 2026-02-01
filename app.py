@@ -76,8 +76,8 @@ model_choice = st.selectbox(
         "Decision Tree Classifier",
         "K-Nearest Neighbor Classifier",
         "Naive Bayes Classifier - Gaussian",
-        "Ensemble Model - Random Forest",
-        "Ensemble Model - XGBoost"
+        "Random Forest",
+        "XGBoost"
     )
 )
 
